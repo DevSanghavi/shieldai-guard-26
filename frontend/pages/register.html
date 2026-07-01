@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Create account — ScamShield AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/assets/css/main.css" />
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card glass">
+    <a href="/" class="brand mb-24"><span class="logo">S</span> ScamShield <span class="gradient-text">AI</span></a>
+    <h1>Create your account</h1>
+    <p class="sub">Free forever plan. No credit card.</p>
+    <form id="register-form">
+      <div class="field"><label>Full name</label><input class="input" name="name" required minlength="2" maxlength="80" autocomplete="name" /></div>
+      <div class="field"><label>Email</label><input class="input" type="email" name="email" required autocomplete="email" /></div>
+      <div class="field"><label>Password</label><input class="input" type="password" name="password" required minlength="8" autocomplete="new-password" /><div class="hint">At least 8 characters.</div></div>
+      <button class="btn btn-primary btn-block" type="submit">Create account</button>
+      <div class="split mt-16"><span class="muted">Have an account?</span><a href="/pages/login.html">Sign in</a></div>
+    </form>
+  </div>
+</div>
+<script src="/assets/js/main.js"></script>
+<script>
+document.getElementById('register-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const body = { name: fd.get('name'), email: fd.get('email'), password: fd.get('password') };
+  ScamShield.showLoader(true);
+  try {
+    const res = await ScamShield.api('/auth/register', { method: 'POST', body, auth: false });
+    ScamShield.store.token = res.token; ScamShield.store.user = res.user;
+    ScamShield.toast('Account created', 'success');
+    setTimeout(() => window.location.href = '/pages/dashboard.html', 400);
+  } catch (err) { ScamShield.toast(err.message, 'error'); }
+  finally { ScamShield.showLoader(false); }
+});
+</script>
+</body></html>

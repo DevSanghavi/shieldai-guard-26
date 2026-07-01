@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Profile — ScamShield AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/assets/css/main.css" />
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a href="/" class="brand"><span class="logo">S</span> ScamShield <span class="gradient-text">AI</span></a>
+    <nav class="side-nav">
+      <a href="/pages/dashboard.html">📊 Dashboard</a>
+      <a href="/pages/scan.html">🛡️ Quick Scan</a>
+      <a href="/pages/history.html">🗂️ History</a>
+      <a href="/pages/profile.html" class="active">👤 Profile</a>
+      <a href="#" id="logout-link">↩ Logout</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="topbar"><div><h1>Your profile</h1><p class="muted">Manage your account.</p></div></div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Account details</h3>
+        <form id="profile-form">
+          <div class="field"><label>Name</label><input class="input" name="name" /></div>
+          <div class="field"><label>Email</label><input class="input" name="email" disabled /></div>
+          <div class="field"><label>Avatar URL</label><input class="input" name="avatarUrl" placeholder="https://..." /></div>
+          <button class="btn btn-primary btn-block" type="submit">Save changes</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Session</h3>
+        <p class="muted" id="member-since">—</p>
+        <button class="btn btn-danger btn-block mt-16" id="logout-btn">Sign out</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/assets/js/main.js"></script>
+<script>
+if (!ScamShield.requireAuth()) { } else {
+  document.getElementById('logout-link').addEventListener('click', (e) => { e.preventDefault(); ScamShield.logout(); });
+  document.getElementById('logout-btn').addEventListener('click', () => ScamShield.logout());
+
+  (async () => {
+    try {
+      const { user } = await ScamShield.api('/profile');
+      if (user) {
+        document.querySelector('[name=name]').value = user.name || '';
+        document.querySelector('[name=email]').value = user.email || '';
+        document.querySelector('[name=avatarUrl]').value = user.avatarUrl || '';
+        document.getElementById('member-since').textContent = 'Member since ' + ScamShield.formatDate(user.createdAt);
+      }
+    } catch (err) { ScamShield.toast(err.message, 'error'); }
+  })();
+
+  document.getElementById('profile-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const body = { name: fd.get('name'), avatarUrl: fd.get('avatarUrl') };
+    try {
+      const res = await ScamShield.api('/profile', { method: 'PATCH', body });
+      if (res.user) ScamShield.store.user = res.user;
+      ScamShield.toast('Profile updated', 'success');
+    } catch (err) { ScamShield.toast(err.message, 'error'); }
+  });
+}
+</script>
+</body></html>

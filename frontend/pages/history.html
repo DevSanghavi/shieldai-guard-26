@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>History — ScamShield AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/assets/css/main.css" />
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a href="/" class="brand"><span class="logo">S</span> ScamShield <span class="gradient-text">AI</span></a>
+    <nav class="side-nav">
+      <a href="/pages/dashboard.html">📊 Dashboard</a>
+      <a href="/pages/scan.html">🛡️ Quick Scan</a>
+      <a href="/pages/history.html" class="active">🗂️ History</a>
+      <a href="/pages/profile.html">👤 Profile</a>
+      <a href="#" id="logout-link">↩ Logout</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1>Scan history</h1><p class="muted">Search, filter, delete, or export.</p></div>
+      <a class="btn btn-primary" id="export-btn">⬇ Export CSV</a>
+    </div>
+
+    <div class="card">
+      <div class="grid grid-3 mb-16">
+        <input class="input" id="q" placeholder="Search content..." />
+        <select class="select" id="filter-level">
+          <option value="">All levels</option>
+          <option value="safe">Safe</option>
+          <option value="suspicious">Suspicious</option>
+          <option value="danger">Danger</option>
+        </select>
+        <select class="select" id="filter-type">
+          <option value="">All input types</option>
+          <option value="text">Message</option>
+          <option value="email">Email</option>
+          <option value="url">URL</option>
+          <option value="phone">Phone</option>
+        </select>
+      </div>
+      <table class="table">
+        <thead><tr><th>When</th><th>Type</th><th>Preview</th><th>Level</th><th>Score</th><th></th></tr></thead>
+        <tbody id="rows"><tr><td colspan="6" class="muted">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script src="/assets/js/main.js"></script>
+<script>
+if (!ScamShield.requireAuth()) { } else {
+  document.getElementById('logout-link').addEventListener('click', (e) => { e.preventDefault(); ScamShield.logout(); });
+
+  async function load() {
+    const q = document.getElementById('q').value.trim();
+    const level = document.getElementById('filter-level').value;
+    const type = document.getElementById('filter-type').value;
+    const params = new URLSearchParams();
+    if (q) params.set('q', q); if (level) params.set('level', level); if (type) params.set('type', type);
+    try {
+      const res = await ScamShield.api('/scans?' + params.toString());
+      const rows = document.getElementById('rows');
+      if (!res.items || !res.items.length) { rows.innerHTML = '<tr><td colspan="6" class="muted">No scans found.</td></tr>'; return; }
+      rows.innerHTML = res.items.map(s => `
+        <tr>
+          <td>${ScamShield.formatDate(s.createdAt)}</td>
+          <td>${s.inputType}</td>
+          <td style="max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${(s.content||'').slice(0,120)}</td>
+          <td><span class="badge-level level-${s.threatLevel}">${s.threatLevel}</span></td>
+          <td>${s.threatScore}</td>
+          <td><button class="btn btn-danger" data-del="${s._id}">Delete</button></td>
+        </tr>`).join('');
+      rows.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
+        if (!confirm('Delete this scan?')) return;
+        try { await ScamShield.api('/scans/' + b.dataset.del, { method: 'DELETE' }); ScamShield.toast('Deleted', 'success'); load(); }
+        catch (e) { ScamShield.toast(e.message, 'error'); }
+      }));
+    } catch (err) { ScamShield.toast(err.message, 'error'); }
+  }
+  document.getElementById('q').addEventListener('input', () => { clearTimeout(window.__t); window.__t = setTimeout(load, 300); });
+  document.getElementById('filter-level').addEventListener('change', load);
+  document.getElementById('filter-type').addEventListener('change', load);
+  document.getElementById('export-btn').addEventListener('click', async (e) => {
+    e.preventDefault();
+    try {
+      const res = await fetch('/api/scans/export', { headers: { Authorization: 'Bearer ' + ScamShield.store.token } });
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'scamshield-scans.csv'; a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) { ScamShield.toast(err.message, 'error'); }
+  });
+  load();
+}
+</script>
+</body></html>
