@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sign in — ScamShield AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/assets/css/main.css" />
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card glass">
+    <a href="/" class="brand mb-24"><span class="logo">S</span> ScamShield <span class="gradient-text">AI</span></a>
+    <h1>Welcome back</h1>
+    <p class="sub">Sign in to your dashboard.</p>
+    <form id="login-form">
+      <div class="field"><label>Email</label><input class="input" type="email" name="email" required autocomplete="email" /></div>
+      <div class="field"><label>Password</label><input class="input" type="password" name="password" required minlength="8" autocomplete="current-password" /></div>
+      <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+      <div class="split mt-16">
+        <a href="/pages/forgot-password.html">Forgot password?</a>
+        <a href="/pages/register.html">Create account</a>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="/assets/js/main.js"></script>
+<script>
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const body = { email: fd.get('email'), password: fd.get('password') };
+  ScamShield.showLoader(true);
+  try {
+    const res = await ScamShield.api('/auth/login', { method: 'POST', body, auth: false });
+    ScamShield.store.token = res.token; ScamShield.store.user = res.user;
+    ScamShield.toast('Signed in', 'success');
+    setTimeout(() => window.location.href = '/pages/dashboard.html', 400);
+  } catch (err) { ScamShield.toast(err.message, 'error'); }
+  finally { ScamShield.showLoader(false); }
+});
+</script>
+</body></html>

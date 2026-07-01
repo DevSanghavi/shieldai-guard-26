@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quick Scan — ScamShield AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/assets/css/main.css" />
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a href="/" class="brand"><span class="logo">S</span> ScamShield <span class="gradient-text">AI</span></a>
+    <nav class="side-nav">
+      <a href="/pages/dashboard.html">📊 Dashboard</a>
+      <a href="/pages/scan.html" class="active">🛡️ Quick Scan</a>
+      <a href="/pages/history.html">🗂️ History</a>
+      <a href="/pages/profile.html">👤 Profile</a>
+      <a href="#" id="logout-link">↩ Logout</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1>Quick Scan</h1><p class="muted">Paste content and get an explainable threat verdict.</p></div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <form id="scan-form">
+          <div class="field">
+            <label>Input type</label>
+            <select class="select" name="inputType">
+              <option value="text">Message / SMS / WhatsApp</option>
+              <option value="email">Email</option>
+              <option value="url">Website URL</option>
+              <option value="phone">Phone number</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Content</label>
+            <textarea class="textarea" name="content" placeholder="Paste the suspicious content here..." required maxlength="10000"></textarea>
+            <div class="hint">Up to 10,000 characters.</div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">Analyze</button>
+        </form>
+      </div>
+
+      <div class="card" id="result-card">
+        <h3>Result</h3>
+        <p class="muted" id="result-placeholder">Your analysis will appear here.</p>
+        <div id="result" class="hidden">
+          <div class="flex between center mb-16">
+            <span class="badge-level" id="r-level">—</span>
+            <div style="font-size:2rem;font-weight:800;" class="gradient-text"><span id="r-score">0</span>/100</div>
+          </div>
+          <div class="meter"><span id="r-bar" style="width:0%"></span></div>
+          <h4 class="mt-24">Why we flagged this</h4>
+          <ul id="r-reasons" style="list-style:none;padding:0;margin:0;"></ul>
+          <h4 class="mt-16">Recommended action</h4>
+          <p id="r-rec"></p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/assets/js/main.js"></script>
+<script>
+if (!ScamShield.requireAuth()) { } else {
+  document.getElementById('logout-link').addEventListener('click', (e) => { e.preventDefault(); ScamShield.logout(); });
+  const prefill = sessionStorage.getItem('ss_prefill');
+  if (prefill) { document.querySelector('[name=content]').value = prefill; sessionStorage.removeItem('ss_prefill'); }
+
+  function levelClass(l) { return l === 'danger' ? 'level-danger' : l === 'suspicious' ? 'level-suspicious' : 'level-safe'; }
+  function barColor(l) {
+    return l === 'danger' ? 'linear-gradient(90deg,#ff5470,#ff9b3d)'
+         : l === 'suspicious' ? 'linear-gradient(90deg,#ffb020,#ffe14a)'
+         : 'linear-gradient(90deg,var(--brand),var(--brand-2))';
+  }
+
+  document.getElementById('scan-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const body = { inputType: fd.get('inputType'), content: fd.get('content') };
+    ScamShield.showLoader(true);
+    try {
+      const s = await ScamShield.api('/scans', { method: 'POST', body });
+      document.getElementById('result-placeholder').classList.add('hidden');
+      document.getElementById('result').classList.remove('hidden');
+      const lvl = s.threatLevel || 'safe';
+      const el = document.getElementById('r-level');
+      el.textContent = lvl; el.className = 'badge-level ' + levelClass(lvl);
+      document.getElementById('r-score').textContent = s.threatScore ?? 0;
+      const bar = document.getElementById('r-bar');
+      bar.style.width = (s.threatScore ?? 0) + '%';
+      bar.style.background = barColor(lvl);
+      document.getElementById('r-reasons').innerHTML =
+        (s.reasons && s.reasons.length
+          ? s.reasons.map(r => `<li style="padding:8px 0;border-bottom:1px solid var(--border);"><strong>${r.label || r.code}</strong></li>`).join('')
+          : '<li class="muted">No suspicious indicators found.</li>');
+      document.getElementById('r-rec').textContent = s.recommendation || '—';
+      ScamShield.toast('Analysis complete', 'success');
+    } catch (err) { ScamShield.toast(err.message, 'error'); }
+    finally { ScamShield.showLoader(false); }
+  });
+}
+</script>
+</body></html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard — ScamShield AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/assets/css/main.css" />
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a href="/" class="brand"><span class="logo">S</span> ScamShield <span class="gradient-text">AI</span></a>
+    <nav class="side-nav">
+      <a href="/pages/dashboard.html" class="active">📊 Dashboard</a>
+      <a href="/pages/scan.html">🛡️ Quick Scan</a>
+      <a href="/pages/history.html">🗂️ History</a>
+      <a href="/pages/profile.html">👤 Profile</a>
+      <a href="#" id="logout-link">↩ Logout</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>Welcome back, <span id="user-name" class="gradient-text">friend</span></h1>
+        <p class="muted">Here's your threat overview.</p>
+      </div>
+      <a href="/pages/scan.html" class="btn btn-primary">+ New scan</a>
+    </div>
+
+    <div class="grid grid-4">
+      <div class="card"><div class="muted">Total scans</div><div style="font-size:2rem;font-weight:800;margin-top:6px;" id="stat-total">—</div></div>
+      <div class="card"><div class="muted">Safe</div><div style="font-size:2rem;font-weight:800;color:var(--safe);margin-top:6px;" id="stat-safe">—</div></div>
+      <div class="card"><div class="muted">Suspicious</div><div style="font-size:2rem;font-weight:800;color:var(--warn);margin-top:6px;" id="stat-suspicious">—</div></div>
+      <div class="card"><div class="muted">Danger</div><div style="font-size:2rem;font-weight:800;color:var(--danger);margin-top:6px;" id="stat-danger">—</div></div>
+    </div>
+
+    <div class="grid grid-2 mt-24">
+      <div class="card">
+        <h3>Your risk score</h3>
+        <p class="muted">Based on your recent scans.</p>
+        <div style="font-size:3rem;font-weight:800;" class="gradient-text" id="risk-score">—</div>
+        <div class="meter mt-16"><span id="risk-bar" style="width:0%;background:linear-gradient(90deg,var(--brand),var(--brand-2));"></span></div>
+      </div>
+      <div class="card">
+        <h3>Quick scan</h3>
+        <p class="muted">Paste anything suspicious.</p>
+        <form id="quick-form">
+          <div class="field"><textarea class="textarea" name="content" placeholder="Paste a message, email, URL or phone number..." required></textarea></div>
+          <button class="btn btn-primary btn-block">Analyze</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mt-24">
+      <div class="flex between center mb-16">
+        <h3 style="margin:0;">Recent scans</h3>
+        <a href="/pages/history.html" class="muted">View all →</a>
+      </div>
+      <table class="table">
+        <thead><tr><th>When</th><th>Type</th><th>Preview</th><th>Level</th><th>Score</th></tr></thead>
+        <tbody id="recent-body"><tr><td colspan="5" class="muted">No scans yet.</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="grid grid-2 mt-24">
+      <div class="card">
+        <h3>Latest scam alerts</h3>
+        <ul id="alerts-list" style="list-style:none;padding:0;margin:0;"></ul>
+      </div>
+      <div class="card">
+        <h3>Recent activity</h3>
+        <ul id="activity-list" style="list-style:none;padding:0;margin:0;"></ul>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/assets/js/main.js"></script>
+<script>
+if (!ScamShield.requireAuth()) { /* redirected */ } else {
+  document.getElementById('logout-link').addEventListener('click', (e) => { e.preventDefault(); ScamShield.logout(); });
+  const u = ScamShield.store.user; if (u && u.name) document.getElementById('user-name').textContent = u.name.split(' ')[0];
+
+  async function loadDashboard() {
+    try {
+      const [stats, recent, alerts, activity] = await Promise.all([
+        ScamShield.api('/dashboard/stats').catch(() => ({})),
+        ScamShield.api('/scans?limit=5').catch(() => ({ items: [] })),
+        ScamShield.api('/dashboard/alerts').catch(() => ({ alerts: [] })),
+        ScamShield.api('/dashboard/activity').catch(() => ({ activity: [] })),
+      ]);
+      document.getElementById('stat-total').textContent = stats.totalScans ?? 0;
+      document.getElementById('stat-safe').textContent = stats.safe ?? 0;
+      document.getElementById('stat-suspicious').textContent = stats.suspicious ?? 0;
+      document.getElementById('stat-danger').textContent = stats.danger ?? 0;
+      document.getElementById('risk-score').textContent = (stats.riskScore ?? 0) + '/100';
+      document.getElementById('risk-bar').style.width = (stats.riskScore ?? 0) + '%';
+
+      const rb = document.getElementById('recent-body');
+      if (recent.items && recent.items.length) {
+        rb.innerHTML = recent.items.map(s => `
+          <tr>
+            <td>${ScamShield.formatDate(s.createdAt)}</td>
+            <td>${s.inputType}</td>
+            <td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${(s.content||'').slice(0,80)}</td>
+            <td><span class="badge-level level-${s.threatLevel}">${s.threatLevel}</span></td>
+            <td>${s.threatScore}</td>
+          </tr>`).join('');
+      }
+      const al = document.getElementById('alerts-list');
+      al.innerHTML = (alerts.alerts && alerts.alerts.length ? alerts.alerts : [
+        { title: 'Fake courier "delivery fee" SMS is spiking', level: 'warning' },
+        { title: 'New phishing kit targeting UPI users', level: 'danger' },
+        { title: 'Job-offer scam via WhatsApp on the rise', level: 'warning' },
+      ]).map(a => `<li style="padding:10px 0;border-bottom:1px solid var(--border);"><span class="badge-level level-${a.level==='danger'?'danger':'suspicious'}">${a.level}</span> &nbsp; ${a.title}</li>`).join('');
+
+      const av = document.getElementById('activity-list');
+      av.innerHTML = (activity.activity && activity.activity.length ? activity.activity : [
+        { action: 'Signed in', createdAt: new Date().toISOString() },
+      ]).map(a => `<li style="padding:10px 0;border-bottom:1px solid var(--border);"><strong>${a.action}</strong><div class="muted" style="font-size:0.85rem;">${ScamShield.formatDate(a.createdAt)}</div></li>`).join('');
+    } catch (err) { ScamShield.toast(err.message, 'error'); }
+  }
+  loadDashboard();
+
+  document.getElementById('quick-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const c = new FormData(e.target).get('content');
+    sessionStorage.setItem('ss_prefill', c);
+    window.location.href = '/pages/scan.html';
+  });
+}
+</script>
+</body></html>
