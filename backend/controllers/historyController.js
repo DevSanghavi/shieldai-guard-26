@@ -1,2 +1,6 @@
-exports.list = (_req, res) => res.json({ items: [], total: 0 });
-exports.remove = (_req, res) => res.json({ ok: true });
+// History reuses the scan controller's list/remove/export logic.
+const scanCtrl = require('./scanController');
+
+exports.list = scanCtrl.list;
+exports.remove = scanCtrl.remove;
+exports.exportCsv = scanCtrl.exportCsv;
