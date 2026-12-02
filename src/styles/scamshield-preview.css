@@ -1,0 +1,259 @@
+.scamshield-preview {
+  min-height: 100vh;
+}
+
+.scamshield-preview .main {
+  min-width: 0;
+}
+
+.preview-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+.preview-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 14px 16px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 0.88rem;
+}
+
+.preview-notice svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--brand);
+}
+
+.scan-layout {
+  align-items: start;
+}
+
+.scan-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.scan-form .field {
+  margin: 0;
+}
+
+.scan-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.scan-actions .scan-submit {
+  flex: 1;
+}
+
+.scan-output {
+  min-height: 100%;
+}
+
+.result-placeholder {
+  display: flex;
+  min-height: 190px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  color: var(--muted);
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.result-placeholder svg {
+  color: var(--brand);
+}
+
+.threat-score {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.threat-score small {
+  margin-left: 3px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.scamshield-preview .meter > span {
+  padding: 0;
+  border: 0;
+  background: var(--safe);
+}
+
+.scamshield-preview .meter > .meter-fill-suspicious {
+  background: var(--warn);
+}
+
+.scamshield-preview .meter > .meter-fill-danger {
+  background: var(--danger);
+}
+
+.result-reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reason-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.reason-row > svg {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  color: var(--warn);
+}
+
+.reason-copy {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.reason-weight {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.scan-recommendation {
+  margin-top: 18px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border-left: 3px solid var(--brand);
+  border-radius: 0 8px 8px 0;
+}
+
+.scan-recommendation p {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.history-section {
+  margin-top: 24px;
+}
+
+.history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.history-heading h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.history-empty {
+  padding: 18px 0;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.history-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-content strong,
+.history-content span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-content strong {
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.history-content span {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.history-score {
+  flex: 0 0 auto;
+  min-width: 66px;
+  text-align: center;
+}
+
+.history-open {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 720px) {
+  .preview-status {
+    display: none;
+  }
+
+  .preview-notice {
+    padding: 12px;
+  }
+
+  .history-row {
+    gap: 8px;
+  }
+
+  .history-score {
+    min-width: 58px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scamshield-preview *,
+  .scamshield-preview *::before,
+  .scamshield-preview *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

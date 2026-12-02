@@ -1,0 +1,3 @@
+- [ ] Implement and test preview scam scoring for text, URLs, and phone numbers.
+- [ ] Replace the blank home page with a usable ScamShield scan workspace.
+- [ ] Verify the main scan flow, responsive layout, and clean preview build.
